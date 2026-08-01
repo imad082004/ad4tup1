@@ -1,0 +1,34 @@
+name: Run Instagram Creator Bot
+
+on:
+  workflow_dispatch: # Allows manual trigger from GitHub UI
+  schedule:
+    - cron: '0 * * * *' # Optional: Run every hour (can be modified or removed)
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - name: Run Instagram Creator Bot
+        run: node bots/instagram-creator.js
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          HEADLESS: 'true'

@@ -39,8 +39,9 @@ async function createInstagramAccount() {
     try {
         // 2. فتح المتصفح
         console.log('🌐 Opening browser...');
+        const isHeadless = process.env.HEADLESS === 'true';
         browser = await puppeteer.launch({ 
-            headless: false, // نجعل المتصفح ظاهراً لكي ترى ما يحدث
+            headless: isHeadless ? 'new' : false, 
             args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1280,800'],
             defaultViewport: null
         });
