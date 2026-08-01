@@ -107,10 +107,27 @@ async function createInstagramAccount() {
             console.log('🚪 Closing browser...');
             await browser.close();
         }
-        // إغلاق الاتصال بقاعدة البيانات
-        await prisma.$disconnect();
     }
 }
 
-// تشغيل البوت
-createInstagramAccount();
+// تشغيل البوت 10 مرات في كل دورة
+async function runBot() {
+    const BATCH_SIZE = 10;
+    for (let i = 1; i <= BATCH_SIZE; i++) {
+        console.log(`\n========================================`);
+        console.log(`🔄 Starting account creation: ${i} / ${BATCH_SIZE}`);
+        console.log(`========================================\n`);
+        
+        await createInstagramAccount();
+        
+        if (i < BATCH_SIZE) {
+            console.log(`⏳ Waiting 15 seconds before creating the next account...`);
+            await delay(15000); // استراحة 15 ثانية لتجنب الحظر السريع
+        }
+    }
+    // إغلاق الاتصال بقاعدة البيانات بعد انتهاء كل الحسابات
+    await prisma.$disconnect();
+    console.log(`🎉 Finished creating ${BATCH_SIZE} accounts successfully!`);
+}
+
+runBot();
