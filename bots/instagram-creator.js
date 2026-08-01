@@ -40,13 +40,31 @@ async function createInstagramAccount() {
         // 2. فتح المتصفح
         console.log('🌐 Opening browser...');
         const isHeadless = process.env.HEADLESS === 'true';
+        
+        // إعدادات المتصفح الأساسية
+        const puppeteerArgs = ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1280,800'];
+        
+        // إضافة البروكسي (VPN) إذا قمت بإدخاله في الإعدادات
+        if (process.env.PROXY_SERVER) {
+            puppeteerArgs.push(`--proxy-server=${process.env.PROXY_SERVER}`);
+            console.log(`🛡️ Connecting through Proxy/VPN...`);
+        }
+
         browser = await puppeteer.launch({ 
             headless: isHeadless ? 'new' : false, 
-            args: ['--no-sandbox', '--disable-setuid-sandbox', '--window-size=1280,800'],
+            args: puppeteerArgs,
             defaultViewport: null
         });
         
         const page = await browser.newPage();
+        
+        // إدخال اسم المستخدم وكلمة السر الخاصة بالبروكسي (إذا كانت موجودة)
+        if (process.env.PROXY_USERNAME && process.env.PROXY_PASSWORD) {
+            await page.authenticate({
+                username: process.env.PROXY_USERNAME,
+                password: process.env.PROXY_PASSWORD
+            });
+        }
         
         // 3. الذهاب إلى صفحة التسجيل
         console.log('➡️ Navigating to Instagram signup page...');
