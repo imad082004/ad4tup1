@@ -20,12 +20,14 @@ ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
 # Create app directory
 WORKDIR /usr/src/app
 
-# Install app dependencies
+# Copy package files and Prisma schema
 COPY package*.json ./
+COPY prisma ./prisma
+
+# Install app dependencies
 RUN npm install
 
-# Copy Prisma schema and generate client
-COPY prisma ./prisma
+# Generate Prisma client (often redundant if postinstall runs it, but good to be explicit)
 RUN npx prisma generate
 
 # Bundle app source
