@@ -1,6 +1,6 @@
-const { PrismaClient } = require('@prisma/client');
-const puppeteer = require('puppeteer-extra');
-const StealthPlugin = require('puppeteer-extra-plugin-stealth');
+import { PrismaClient } from '@prisma/client';
+import puppeteer from 'puppeteer-extra';
+import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 
 // تهيئة Prisma للاتصال بقاعدة البيانات
 const prisma = new PrismaClient();
