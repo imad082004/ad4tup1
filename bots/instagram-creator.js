@@ -1,24 +1,21 @@
-import admin from 'firebase-admin';
+import { initializeApp } from "firebase/app";
+import { getFirestore, collection, addDoc, serverTimestamp } from "firebase/firestore";
 import puppeteer from 'puppeteer-extra';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 
-// تهيئة Firebase للاتصال بقاعدة البيانات
-if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
-    console.error('❌ FIREBASE_SERVICE_ACCOUNT environment variable is not set!');
-    process.exit(1);
-}
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCNxuqRwV-X61WWfsryWgZsRh_rzN8TXDg",
+  authDomain: "loginsysemapp.firebaseapp.com",
+  projectId: "loginsysemapp",
+  storageBucket: "loginsysemapp.firebasestorage.app",
+  messagingSenderId: "178764180657",
+  appId: "1:178764180657:web:31be45534b3b8ed963c690"
+};
 
-let db;
-try {
-    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-    admin.initializeApp({
-        credential: admin.credential.cert(serviceAccount)
-    });
-    db = admin.firestore();
-} catch (error) {
-    console.error('❌ Failed to initialize Firebase:', error);
-    process.exit(1);
-}
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
 
 // إضافة إضافة التخفي لتجنب كشف البوت
 puppeteer.use(StealthPlugin());
@@ -120,13 +117,13 @@ async function createInstagramAccount() {
 
         // 6. حفظ الحساب في قاعدة البيانات (Firebase Firestore)
         console.log('💾 Saving account to Firebase Firestore...');
-        const newAccountRef = await db.collection('instagram_accounts').add({
+        const newAccountRef = await addDoc(collection(db, 'instagram_accounts'), {
             username: fakeUsername,
             password: fakePassword,
             email: fakeEmail,
             status: 'checkpoint', // نضع الحالة checkpoint لأن إنستغرام سيطلب رقم هاتف
             cookies: JSON.stringify(await page.cookies()), // حفظ الكوكيز الحالية
-            created_at: admin.firestore.FieldValue.serverTimestamp()
+            created_at: serverTimestamp()
         });
 
         console.log('✅ Account successfully saved to Database!');
