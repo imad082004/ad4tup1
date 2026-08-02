@@ -1,9 +1,24 @@
-import { PrismaClient } from '@prisma/client';
+import admin from 'firebase-admin';
 import puppeteer from 'puppeteer-extra';
 import StealthPlugin from 'puppeteer-extra-plugin-stealth';
 
-// تهيئة Prisma للاتصال بقاعدة البيانات
-const prisma = new PrismaClient();
+// تهيئة Firebase للاتصال بقاعدة البيانات
+if (!process.env.FIREBASE_SERVICE_ACCOUNT) {
+    console.error('❌ FIREBASE_SERVICE_ACCOUNT environment variable is not set!');
+    process.exit(1);
+}
+
+let db;
+try {
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount)
+    });
+    db = admin.firestore();
+} catch (error) {
+    console.error('❌ Failed to initialize Firebase:', error);
+    process.exit(1);
+}
 
 // إضافة إضافة التخفي لتجنب كشف البوت
 puppeteer.use(StealthPlugin());
@@ -103,20 +118,19 @@ async function createInstagramAccount() {
             await delay(7000);
         }
 
-        // 6. حفظ الحساب في قاعدة البيانات (CockroachDB)
-        console.log('💾 Saving account to CockroachDB...');
-        const newAccount = await prisma.instagramAccount.create({
-            data: {
-                username: fakeUsername,
-                password: fakePassword,
-                email: fakeEmail,
-                status: 'checkpoint', // نضع الحالة checkpoint لأن إنستغرام سيطلب رقم هاتف
-                cookies: JSON.stringify(await page.cookies()), // حفظ الكوكيز الحالية
-            }
+        // 6. حفظ الحساب في قاعدة البيانات (Firebase Firestore)
+        console.log('💾 Saving account to Firebase Firestore...');
+        const newAccountRef = await db.collection('instagram_accounts').add({
+            username: fakeUsername,
+            password: fakePassword,
+            email: fakeEmail,
+            status: 'checkpoint', // نضع الحالة checkpoint لأن إنستغرام سيطلب رقم هاتف
+            cookies: JSON.stringify(await page.cookies()), // حفظ الكوكيز الحالية
+            created_at: admin.firestore.FieldValue.serverTimestamp()
         });
 
         console.log('✅ Account successfully saved to Database!');
-        console.log(`🆔 Database ID: ${newAccount.id}`);
+        console.log(`🆔 Database ID: ${newAccountRef.id}`);
 
     } catch (error) {
         console.error('❌ Error occurred:', error);
@@ -143,8 +157,7 @@ async function runBot() {
             await delay(15000); // استراحة 15 ثانية لتجنب الحظر السريع
         }
     }
-    // إغلاق الاتصال بقاعدة البيانات بعد انتهاء كل الحسابات
-    await prisma.$disconnect();
+    // لا يوجد حاجة لإغلاق الاتصال في Firebase لأنه يدير الاتصالات تلقائياً
     console.log(`🎉 Finished creating ${BATCH_SIZE} accounts successfully!`);
 }
 

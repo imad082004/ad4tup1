@@ -23,13 +23,11 @@ WORKDIR /usr/src/app
 
 # Copy package files and Prisma schema
 COPY package*.json ./
-COPY prisma ./prisma
 
 # Install app dependencies
 RUN npm install
 
-# Generate Prisma client (often redundant if postinstall runs it, but good to be explicit)
-RUN npx prisma generate
+
 
 # Bundle app source
 COPY . .
